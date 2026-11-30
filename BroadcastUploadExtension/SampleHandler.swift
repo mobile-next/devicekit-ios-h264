@@ -1,5 +1,6 @@
 import Foundation
 import ReplayKit
+import os
 
 class SampleHandler: RPBroadcastSampleHandler {
     private static let defaultPort: UInt16 = 12005
@@ -11,6 +12,11 @@ class SampleHandler: RPBroadcastSampleHandler {
     private static let defaultAudioBitRate: Int = 64_000
 
     private static let rpcPort: UInt16 = 12004
+
+    // mobilecli and the fleet client watch the device log for these lines,
+    // because ReplayKit sends no frames while the broadcast is paused
+    // (for example when the user taps the red status-bar recording pill)
+    private static let logger = Logger(subsystem: "com.mobilenext.devicekit-h264", category: "broadcast")
 
     private var context: CIContext?
     private var screenStreamer: ScreenStreamer?
@@ -56,12 +62,15 @@ class SampleHandler: RPBroadcastSampleHandler {
     }
 
     override func broadcastPaused() {
+        Self.logger.notice("devicekit-h264: broadcast paused")
     }
 
     override func broadcastResumed() {
+        Self.logger.notice("devicekit-h264: broadcast resumed")
     }
 
     override func broadcastFinished() {
+        Self.logger.notice("devicekit-h264: broadcast finished")
         screenStreamer?.stop()
         context?.clearCaches()
     }
